@@ -12,7 +12,12 @@ import type { MediaSummary } from "@/lib/tmdb/schema";
 /**
  * 首页四条流并行取数：allSettled 容错，单条流失败不影响其余。
  * 每条流独立 revalidate 标签（L1 服务端缓存，M4 精细化）。
+ *
+ * force-dynamic：首页不走构建期静态快照（上游 fetch cache 仍命中，性能无损）。
+ * 若做构建期静态化，无 Key 环境的构建（CI/E2E）会把错误态定格进快照。
  */
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   const [trending, popularMovies, popularTv, topRated] = await Promise.allSettled([
     getTrending("week"),
