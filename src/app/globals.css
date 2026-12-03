@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+/*
+ * 设计 tokens —— 深色为默认主题（Netflix 本身即深色优先）
+ * 切换机制：html[data-theme="light"] 覆盖变量值，组件零改动
+ */
+
+:root {
+  /* 色彩 */
+  --bg-base: #0b0b0f;
+  --bg-surface: #15151e;
+  --bg-elevated: #1e1e2a;
+  --text-primary: #f5f5f7;
+  --text-secondary: #a1a1aa;
+  --text-muted: #6b6b76;
+  --accent: #e50914;
+  --accent-hover: #f6121d;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --overlay: rgba(0, 0, 0, 0.6);
+
+  /* 几何 */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-elev: 0 8px 24px rgba(0, 0, 0, 0.45);
+
+  /* 动效 */
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="light"] {
+  --bg-base: #f5f5f7;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
+  --text-primary: #111118;
+  --text-secondary: #52525b;
+  --text-muted: #9d9da8;
+  --accent: #e50914;
+  --accent-hover: #c10710;
+  --border-subtle: rgba(0, 0, 0, 0.1);
+  --overlay: rgba(0, 0, 0, 0.4);
+  --shadow-elev: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* 映射为 Tailwind 工具类：bg-base / bg-surface / text-primary / text-secondary /
+   text-muted / bg-accent / border-line / rounded-card / shadow-card */
+@theme inline {
+  --color-base: var(--bg-base);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-primary: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-line: var(--border-subtle);
+  --radius-card: var(--radius-md);
+  --shadow-card: var(--shadow-elev);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* 桌面端横向卡片流隐藏滚动条（snap 滚动 + 翻页按钮在 Day 8~9 完善） */
+@utility scrollbar-hide {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+ * Netflix 式 hover 预览：悬停卡片放大置顶，兄弟卡片让位缩小。
+ * 只用 transform，动画走合成器线程；hover 触发器限定在支持 hover 的指针设备，
+ * 触屏设备保持点击行为不受干扰。
+ */
+@media (hover: hover) and (min-width: 768px) {
+  .nf-card-item {
+    position: relative;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+  .nf-card-row:hover .nf-card-item {
+    transform: scale(0.93);
+  }
+  .nf-card-row .nf-card-item:hover {
+    transform: scale(1.12);
+    z-index: 10;
+  }
+}
