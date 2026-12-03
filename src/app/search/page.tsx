@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MovieCard } from "@/components/card/movie-card";
+import { SearchResultsClient } from "@/components/search/search-results-client";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { searchMulti } from "@/lib/tmdb/endpoints";
@@ -61,14 +61,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
             本页 {data.results.length} 条 · 共 {data.total_pages} 页
           </span>
         </h1>
-        {/* 移动端纵列 / 桌面网格，与首页卡片流同一套卡片 */}
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-          {data.results.map((media, index) => (
-            <li key={`${media.media_type ?? "movie"}-${media.id}`}>
-              <MovieCard media={media} priority={index < 6} />
-            </li>
-          ))}
-        </ul>
+        {/* 首页结果 RSC 直出（SSR），后续分页由客户端无限滚动续接 */}
+        <SearchResultsClient query={query} initialData={data} />
       </div>
     );
   } catch (error) {

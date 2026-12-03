@@ -1,11 +1,40 @@
-import Image from "next/image";
-import { getMovieCredits } from "@/lib/tmdb/endpoints";
-import { tmdbPosterUrl } from "@/lib/tmdb/images";
+"use client";
 
-/** 演员表 async 分区：由页面层 Suspense 包裹，晚于头部流式返回 */
-export async function CastSection({ movieId }: { movieId: number }) {
-  const credits = await getMovieCredits(movieId);
-  const cast = credits.cast.slice(0, 18);
+import Image from "next/image";
+import { useQuery } from "@tanstack/react-query";
+import { fetchMovieCreditsClient } from "@/lib/tmdb/client-api";
+import { tmdbPosterUrl } from "@/lib/tmdb/images";
+import { CastSkeleton } from "@/components/ui/skeletons";
+import { STALE_TIME } from "@/app/providers";
+
+/**
+ * 演员表分区（L2 改造）：RSC 流式 → TanStack Query。
+ * 详情页 ↔ 首页往返时命中 staleTime 10min 的内存缓存，零请求秒开；
+ * 首次进入由 useQuery 的在途去重兜底。加载态骨架尺寸与内容一致防 CLS。
+ */
+export function CastSection({ movieId }: { movieId: number }) {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["movie", movieId, "credits"],
+    queryFn: () => fetchMovieCreditsClient(movieId),
+    staleTime: STALE_TIME.DETAIL,
+  });
+
+  if (isLoading) {
+    return (
+      <section className="rounded-lg bg-surface p-5 shadow-card md:p-8">
+        <CastSkeleton />
+      </section>
+    );
+  }
+  if (error) {
+    return (
+      <div className="rounded-lg bg-surface p-5 text-sm text-secondary shadow-card md:p-8">
+        演员表加载失败，请稍后重试
+      </div>
+    );
+  }
+
+  const cast = (data?.cast ?? []).slice(0, 18);
   if (cast.length === 0) return null;
 
   return (

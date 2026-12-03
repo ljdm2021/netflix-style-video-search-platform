@@ -1,6 +1,11 @@
 import Image from "next/image";
 import { FavoriteButton } from "./favorite-button";
-import { tmdbBackdropUrl, tmdbPosterUrl } from "@/lib/tmdb/images";
+import {
+  tmdbBackdropUrl,
+  tmdbPosterUrl,
+  POSTER_BLUR_DATA_URL,
+  BACKDROP_BLUR_DATA_URL,
+} from "@/lib/tmdb/images";
 import type { MovieDetail } from "@/lib/tmdb/schema";
 
 /**
@@ -23,6 +28,8 @@ export function DetailHeader({ detail }: { detail: MovieDetail }) {
             alt=""
             fill
             sizes="100vw"
+            placeholder="blur"
+            blurDataURL={BACKDROP_BLUR_DATA_URL}
             className="object-cover"
             priority
           />
@@ -40,6 +47,8 @@ export function DetailHeader({ detail }: { detail: MovieDetail }) {
               alt={detail.title ?? ""}
               fill
               sizes="(max-width: 768px) 128px, 176px"
+              placeholder="blur"
+              blurDataURL={POSTER_BLUR_DATA_URL}
               className="object-cover"
             />
           ) : (

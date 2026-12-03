@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { TmdbError, tmdbFetch } from "@/lib/tmdb/client";
 import { creditsSchema, movieDetailSchema, pagedResponseSchema } from "@/lib/tmdb/schema";
+import { cacheKeys } from "@/lib/cache/keys";
 
 /**
  * TMDB 服务端代理：
@@ -41,7 +42,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
         `trending/all/${window}`,
         pagedResponseSchema,
         { page },
-        { revalidate: 3600, tags: [`trending:${window}`] },
+        cacheKeys.trending(window),
       );
       return NextResponse.json(data);
     }
@@ -67,7 +68,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
         `movie/${id}/credits`,
         creditsSchema,
         {},
-        { revalidate: 86_400, tags: [`movie:${id}`] },
+        cacheKeys.movieCredits(id),
       );
       return NextResponse.json(data);
     }
@@ -76,7 +77,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
         `movie/${id}/similar`,
         pagedResponseSchema,
         { page },
-        { revalidate: 86_400, tags: [`movie:${id}`] },
+        cacheKeys.movieSimilar(id),
       );
       return NextResponse.json(data);
     }
@@ -84,7 +85,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
       `movie/${id}`,
       movieDetailSchema,
       {},
-      { revalidate: 86_400, tags: [`movie:${id}`] },
+      cacheKeys.movie(id),
     );
     return NextResponse.json(data);
   } catch (error) {

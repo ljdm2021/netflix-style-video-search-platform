@@ -23,11 +23,15 @@
     ]
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.108.4",
+    "dexie": "^4.4.7",
     "next": "15.5.29",
     "react": "19.1.0",
     "react-dom": "19.1.0",
+    "react-virtuoso": "^4.18.24",
     "server-only": "^0.0.1",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",

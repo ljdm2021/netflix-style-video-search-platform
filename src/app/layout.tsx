@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Header } from "@/components/layout/header";
+import { Providers } from "./providers";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -30,8 +31,10 @@ export default function RootLayout({
     <html lang="zh-CN" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        <Header />
-        <main className="mx-auto max-w-[1400px] px-4 md:px-8">{children}</main>
+        <Providers>
+          <Header />
+          <main className="mx-auto max-w-[1400px] px-4 md:px-8">{children}</main>
+        </Providers>
       </body>
     </html>
   );
