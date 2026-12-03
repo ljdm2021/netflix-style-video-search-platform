@@ -1,5 +1,7 @@
 "use client";
 
+import { Suspense } from "react";
+import { SearchInput } from "@/components/search/search-input";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 export function Header() {
@@ -8,10 +10,10 @@ export function Header() {
       <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between px-4 md:px-8">
         <span className="text-xl font-black tracking-widest text-accent">NETFLEX</span>
         <div className="flex items-center gap-3">
-          {/* 搜索入口占位：M3 阶段接入搜索状态机 */}
-          <div className="hidden w-56 cursor-not-allowed rounded-sm border border-line px-3 py-1.5 text-sm text-muted select-none sm:block">
-            搜索功能即将上线
-          </div>
+          {/* useSearchParams 需要一个 Suspense 边界兜底静态渲染场景 */}
+          <Suspense fallback={null}>
+            <SearchInput />
+          </Suspense>
           <ThemeToggle />
         </div>
       </div>
